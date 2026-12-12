@@ -61,9 +61,9 @@ class Model:
         """
         # TODO
         # dalla documentazione di networkx ~=3.5
-        archi = self.G.edges.data("weight") # lista di tuple (u,v,weight)
-        arco_minimo = min(archi, key=lambda x : x[2])
-        arco_massimo = max(archi, key=lambda x : x[2])
+        self.archi = self.G.edges.data("weight") # lista di tuple (u,v,weight)
+        arco_minimo = min(self.archi, key=lambda x : x[2])
+        arco_massimo = max(self.archi, key=lambda x : x[2])
         return arco_minimo[2], arco_massimo[2]
 
 
@@ -75,6 +75,15 @@ class Model:
         :return maggiori: archi con peso > soglia
         """
         # TODO
+        counter_minori = 0
+        counter_maggiori = 0
+        for arco in self.archi: # tuple di questo tipo (u,v,weight)
+            if arco[2] < soglia:
+                counter_minori += 1
+            elif arco[2] > soglia:
+                counter_maggiori += 1
+        return counter_minori, counter_maggiori
+
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO

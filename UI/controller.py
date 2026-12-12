@@ -35,6 +35,7 @@ class Controller:
 
         self._view.txt_soglia.disabled = False
         self._view.pulsante_conta_archi.disabled = False
+        self._view.pulsante_cammino_minimo.disabled = False
         self._view.page.update()
 
     def handle_conta_archi(self, e):
@@ -63,4 +64,6 @@ class Controller:
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
+    def handle_cammino_minimo(self):
+        pass
 
