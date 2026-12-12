@@ -1,6 +1,6 @@
-from operator import attrgetter
-
 import networkx as nx
+import networkx.exception
+
 from database.dao import DAO
 
 class Model:
@@ -87,3 +87,77 @@ class Model:
 
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
+    def calcolo_cammino_minimo(self, soglia):
+        self._pesoMigliore = float("inf")
+        self._soluzioneMigliore = []
+
+        # METODO NETWORKX
+        a = self.get_cammino_minimo_dijkstra(soglia)
+
+        # METODO RICORSIVO
+        b = self.cammino_minimo_con_ricorsione(soglia)
+
+        return b
+
+    def get_cammino_minimo_dijkstra(self, soglia):
+        # creo un grafo filtrato per rispettare i vincoli
+        G_filtrato = nx.Graph()
+        for u, v, data in self.G.edges(data=True):
+            if data["weight"] > soglia:
+                G_filtrato.add_edge(u, v, weight=data["weight"])
+
+        for source, (distances, paths) in nx.all_pairs_dijkstra(G_filtrato, weight="weight"):
+        #La funzione calcola i cammini minimi usando l'attributo "weight" degli archi partendo da ogni nodo del grafo verso tutti gli altri,
+        #ad ogni giro del ciclo restituisce il nodo di partenza e una tupla formata da due dizionari relativi a quella partenza:
+        #distances: associa ad ogni nodo raggiungibile il costo totale minimo per arrivarci (es. {nodo_B: 51.7, nodo_C: 103.3}).
+        #paths: associa ad ogni nodo raggiungibile la lista ordinata dei nodi attraversati (es. {nodo_B: [nodo_A, nodo_B], nodo_C: [nodo_A, nodo_B, nodo_C]}).
+            for target, path in paths.items():
+            #scorre tutte le possibili destinazioni raggiungibili da source, estraendo la rispettiva lista di nodi
+                if len(path) >= 3:  # vincolo per evitare soluzioni banali
+                    if distances[target] < self._pesoMigliore:
+                        self._pesoMigliore = distances[target]
+                        self._soluzioneMigliore = path  #pseudo-ricorsione
+        return self._soluzioneMigliore
+
+#nx.reconstruct_path("s", "v", predecessors)
+
+
+    def cammino_minimo_con_ricorsione(self, soglia):
+
+        for nodo in self.G.nodes():
+            parziale = [nodo]
+            self.ricorsione(parziale, soglia)
+
+        return self._soluzioneMigliore
+
+
+    def ricorsione(self, parziale, soglia):
+        # condizione di termine
+        if len(parziale) >= 3 :
+            peso_attuale = self.calcolaPeso(parziale)
+            if peso_attuale < self._pesoMigliore:
+                self._pesoMigliore = peso_attuale
+                self._soluzioneMigliore = parziale.copy()
+                return
+
+        for vicino in self.G.neighbors(parziale[-1]):
+            if self.G[parziale[-1]][vicino]["weight"] > soglia:
+                if vicino not in parziale:
+                    parziale.append(vicino)
+                    self.ricorsione(parziale, soglia)
+                    parziale.pop()
+            else:
+                pass
+
+
+
+    # funzione implementata insieme in aula
+    def calcolaPeso(self, cammino):
+        peso = 0
+
+        for i in range(len(cammino) - 1):
+            luogo1 = cammino[i]
+            luogo2 = cammino[i + 1]
+            peso += self.G[luogo1][luogo2]["weight"]
+
+        return peso
