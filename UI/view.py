@@ -38,8 +38,8 @@ class View:
         self.lista_visualizzazione_1 = ft.ListView(expand=1, spacing=10, padding=20, auto_scroll=False)
 
         # Riga 2
-        self.txt_soglia = ft.TextField(label="Soglia Peso", width=200)
-        self.pulsante_conta_archi = ft.Button("Conta Archi", width=200,
+        self.txt_soglia = ft.TextField(label="Soglia Peso", width=200, disabled=True)
+        self.pulsante_conta_archi = ft.Button("Conta Archi", width=200, disabled=True,
                                               on_click=self.controller.handle_conta_archi if self.controller else None)
         row2 = ft.Row([self.txt_soglia, self.pulsante_conta_archi], alignment=ft.MainAxisAlignment.CENTER)
         self.lista_visualizzazione_2 = ft.ListView(expand=1, spacing=10, padding=20, auto_scroll=False)

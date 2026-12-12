@@ -32,6 +32,9 @@ class Controller:
             self._view.lista_visualizzazione_1.controls.append(ft.Text("Nessuna rotta fino all'anno indicato."))
         else:
             self._view.lista_visualizzazione_1.controls.append(ft.Text(f"Peso min: {min_p:.2f}, Peso max: {max_p:.2f}"))
+
+        self._view.txt_soglia.disabled = False
+        self._view.pulsante_conta_archi.disabled = False
         self._view.page.update()
 
     def handle_conta_archi(self, e):
