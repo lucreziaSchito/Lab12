@@ -1,6 +1,4 @@
 import networkx as nx
-import networkx.exception
-
 from database.dao import DAO
 
 class Model:
@@ -88,8 +86,6 @@ class Model:
     """Implementare la parte di ricerca del cammino minimo"""
     # TODO
     def calcolo_cammino_minimo(self, soglia):
-        self._pesoMigliore = float("inf")
-        self._soluzioneMigliore = []
 
         # METODO NETWORKX
         a = self.get_cammino_minimo_dijkstra(soglia)
@@ -100,6 +96,9 @@ class Model:
         return b
 
     def get_cammino_minimo_dijkstra(self, soglia):
+        self._pesoMigliore = float("inf")
+        self._soluzioneMigliore = []
+
         # creo un grafo filtrato per rispettare i vincoli
         G_filtrato = nx.Graph()
         for u, v, data in self.G.edges(data=True):
@@ -123,6 +122,8 @@ class Model:
 
 
     def cammino_minimo_con_ricorsione(self, soglia):
+        self._pesoMigliore = float("inf")
+        self._soluzioneMigliore = []
 
         for nodo in self.G.nodes():
             parziale = [nodo]
@@ -132,13 +133,16 @@ class Model:
 
 
     def ricorsione(self, parziale, soglia):
+
+        peso_attuale = self.calcolaPeso(parziale)
+        if peso_attuale >= self._pesoMigliore:  # OTTIMIZZAZIONE: taglio a monte senza proseguire con la ricorsione
+            return
+
         # condizione di termine
         if len(parziale) >= 3 :
-            peso_attuale = self.calcolaPeso(parziale)
-            if peso_attuale < self._pesoMigliore:
-                self._pesoMigliore = peso_attuale
-                self._soluzioneMigliore = parziale.copy()
-                return
+            self._pesoMigliore = peso_attuale
+            self._soluzioneMigliore = parziale.copy()
+            return
 
         for vicino in self.G.neighbors(parziale[-1]):
             if self.G[parziale[-1]][vicino]["weight"] > soglia:
